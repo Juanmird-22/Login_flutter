@@ -22,13 +22,20 @@ class MyApp extends StatelessWidget {
 }
 
 class LoginData extends ChangeNotifier {
+  String _name = '';
   String _email = '';
   String _password = '';
   bool _isLoading = false;
 
+  String get name => _name;
   String get email => _email;
   String get password => _password;
   bool get isLoading => _isLoading;
+
+  void setName(String value) {
+    _name = value;
+    notifyListeners();
+  }
 
   void setEmail(String value) {
     _email = value;
@@ -38,6 +45,13 @@ class LoginData extends ChangeNotifier {
   void setPassword(String value) {
     _password = value;
     notifyListeners();
+  }
+
+  String? validateName(String? value) {
+    if (value == null || value.isEmpty) {
+      return 'El nombre es obligatorio';
+    }
+    return null;
   }
 
   String? validateEmail(String? value) {
@@ -75,7 +89,7 @@ class LoginData extends ChangeNotifier {
     notifyListeners();
 
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('¡Inicio de sesión exitoso para $_email!')),
+      SnackBar(content: Text('¡Inicio de sesión exitoso para $_name!')),
     );
   }
 }
@@ -95,7 +109,12 @@ class _LoginFormScreenState extends State<LoginFormScreen> {
     final LoginData loginData = context.read<LoginData>();
 
     return Scaffold(
-      backgroundColor: Colors.white, // Light background
+      backgroundColor: const Color.fromARGB(
+        255,
+        46,
+        45,
+        45,
+      ), // Light background
       body: Center(
         child: SizedBox(
           width: 350, // Fixed width
@@ -103,7 +122,12 @@ class _LoginFormScreenState extends State<LoginFormScreen> {
           child: Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: Colors.white, // Light box color
+              color: const Color.fromARGB(
+                255,
+                255,
+                255,
+                255,
+              ), // Light box color
               borderRadius: BorderRadius.circular(5),
               border: Border.all(
                 color: Colors.black87,
@@ -126,19 +150,19 @@ class _LoginFormScreenState extends State<LoginFormScreen> {
                 children: <Widget>[
                   // Top text
                   const Text(
-                    "Welcome,",
+                    "Inicio de sesión",
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Colors.black87, // High contrast text
+                      color: Color.fromARGB(221, 0, 0, 0), // High contrast text
                     ),
                   ),
                   const Text(
-                    "sign in to continue",
+                    "Ingresa tu cuenta para continuar",
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w600,
-                      color: Colors.black54, // High contrast text
+                      color: Color.fromARGB(221, 0, 0, 0), // High contrast text
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -154,13 +178,15 @@ class _LoginFormScreenState extends State<LoginFormScreen> {
                     },
                   ),
 
+                  const SizedBox(height: 20),
+
                   // Github Button
                   _OAuthButton(
-                    text: "Continue with Github",
+                    text: "Continue with Facebook",
                     icon: Icons.code,
                     onPressed: () {
                       ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text("Github login...")),
+                        const SnackBar(content: Text("Facebook login...")),
                       );
                     },
                   ),
@@ -174,7 +200,12 @@ class _LoginFormScreenState extends State<LoginFormScreen> {
                         child: Container(
                           height: 3,
                           decoration: BoxDecoration(
-                            color: Colors.black54, // High contrast separator
+                            color: const Color.fromARGB(
+                              137,
+                              209,
+                              209,
+                              209,
+                            ), // High contrast separator
                             borderRadius: BorderRadius.circular(5),
                           ),
                         ),
@@ -185,7 +216,12 @@ class _LoginFormScreenState extends State<LoginFormScreen> {
                           "OR",
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
-                            color: Colors.black87, // High contrast text
+                            color: Color.fromARGB(
+                              221,
+                              0,
+                              0,
+                              0,
+                            ), // High contrast text
                           ),
                         ),
                       ),
@@ -193,12 +229,53 @@ class _LoginFormScreenState extends State<LoginFormScreen> {
                         child: Container(
                           height: 3,
                           decoration: BoxDecoration(
-                            color: Colors.black54, // High contrast separator
+                            color: const Color.fromARGB(
+                              137,
+                              209,
+                              209,
+                              209,
+                            ), // High contrast separator
                             borderRadius: BorderRadius.circular(5),
                           ),
                         ),
                       ),
                     ],
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // name Field
+                  TextFormField(
+                    keyboardType: TextInputType.text,
+                    decoration: InputDecoration(
+                      hintText: "Name",
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                      ),
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5),
+                        borderSide: const BorderSide(
+                          color: Color.fromARGB(221, 216, 216, 216),
+                          width: 2,
+                        ), // High contrast border
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5),
+                        borderSide: const BorderSide(
+                          color: Color.fromARGB(221, 216, 216, 216),
+                          width: 2,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(5),
+                        borderSide: const BorderSide(
+                          color: Color.fromARGB(221, 216, 216, 216),
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                    onChanged: loginData.setName,
+                    validator: loginData.validateName,
                   ),
 
                   const SizedBox(height: 20),
@@ -214,21 +291,21 @@ class _LoginFormScreenState extends State<LoginFormScreen> {
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(5),
                         borderSide: const BorderSide(
-                          color: Colors.black87,
+                          color: Color.fromARGB(221, 216, 216, 216),
                           width: 2,
                         ), // High contrast border
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(5),
                         borderSide: const BorderSide(
-                          color: Colors.black87,
+                          color: Color.fromARGB(221, 216, 216, 216),
                           width: 2,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(5),
                         borderSide: const BorderSide(
-                          color: Colors.black87,
+                          color: Color.fromARGB(221, 216, 216, 216),
                           width: 2,
                         ),
                       ),
@@ -250,21 +327,21 @@ class _LoginFormScreenState extends State<LoginFormScreen> {
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(5),
                         borderSide: const BorderSide(
-                          color: Colors.black87,
+                          color: Color.fromARGB(221, 216, 216, 216),
                           width: 2,
                         ), // High contrast border
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(5),
                         borderSide: const BorderSide(
-                          color: Colors.black87,
+                          color: Color.fromARGB(221, 216, 216, 216),
                           width: 2,
                         ),
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(5),
                         borderSide: const BorderSide(
-                          color: Colors.black87,
+                          color: Color.fromARGB(221, 216, 216, 216),
                           width: 2,
                         ),
                       ),
@@ -292,6 +369,17 @@ class _LoginFormScreenState extends State<LoginFormScreen> {
                             isLoading: model.isLoading,
                           );
                         },
+                  ),
+                  const SizedBox(height: 16),
+                  // Prompt to register if user doesn't have an account
+                  const Text(
+                    "Aun no tienes cuenta. Regístrate",
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Colors.black54,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    textAlign: TextAlign.center,
                   ),
                 ],
               ),
